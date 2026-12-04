@@ -55,7 +55,8 @@ function createWindow() {
 
 // One window only: opening the app again brings the running window to the front, so two
 // copies never record or write the same pages at once.
-if (!SELFTEST && !app.requestSingleInstanceLock()) app.quit();
+const GOT_LOCK = SELFTEST || app.requestSingleInstanceLock();
+if (!GOT_LOCK) app.quit();
 app.on('second-instance', () => {
   if (!win || win.isDestroyed()) return;
   if (win.isMinimized()) win.restore();
@@ -63,6 +64,7 @@ app.on('second-instance', () => {
 });
 
 app.whenReady().then(() => {
+  if (!GOT_LOCK) return; // another copy is already open; it has been brought to the front
   // System audio: answer the page's getDisplayMedia request with Windows loopback audio
   // (everything the speakers play: Zoom / Teams / Meet ...). Nothing joins the meeting.
   session.defaultSession.setDisplayMediaRequestHandler((_req, callback) => {
@@ -77,6 +79,7 @@ app.whenReady().then(() => {
 });
 
 app.on('will-quit', () => {
+  if (!GOT_LOCK) return;
   stopRecording();
   store?.flushAll();
 });

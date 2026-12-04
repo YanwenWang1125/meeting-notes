@@ -24,7 +24,7 @@
 - Windows 10 / 11（系统声音靠 Windows 的 loopback 捕获，macOS / Linux 暂不支持）
 - [Node.js](https://nodejs.org/) 18 或更新版本（只在安装 / 打包时需要）
 - [Git](https://git-scm.com/)
-- 至少一个**语音识别** API key，以及（想用 AI 纪要的话）一个 **Claude 或 OpenAI** API key，见下文
+- 至少一个**语音识别** API key（必需）；想用 AI 纪要 / 整理稿再加一个 **Claude 或 OpenAI** key（可选），见下文
 
 ## 安装
 
@@ -62,7 +62,7 @@ npm run dist
 npm run selftest
 ```
 
-检查系统声音和麦克风能不能捕获、Markdown 和 PDF 能不能导出。结果写在 `%TEMP%\meeting-notes-selftest\selftest.log`。
+以「没有任何 key 的新用户」身份运行，检查系统声音和麦克风能不能捕获、Markdown 和 PDF 能不能导出、没填 key 时界面提示是否正常。结果写在 `%TEMP%\meeting-notes-selftest\selftest.log`，界面截图是同目录的 `nokeys.png`。
 
 ## 配置 API key
 
@@ -75,6 +75,8 @@ npm run selftest
 | | **OpenAI** | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) | 准确率高，一句说完才出字 |
 | **AI 纪要 / 整理稿**（可选） | **Claude**（默认） | [console.anthropic.com](https://console.anthropic.com/) → API Keys | 默认模型 Claude Opus 5.5，可换 Sonnet / Haiku（更便宜） |
 | | **OpenAI** | 同上 | 两个都填时，一个出错自动换另一个 |
+
+**最少只要一个语音识别 key 就能用**：录制、实时逐字稿、改字、笔记、导出 MD / PDF 全都可以。不填 Claude / OpenAI 的 key 时，只是「✨ 生成纪要」和「✨ AI 整理成脚本」两个按钮会变灰，并提示去设置里填；以后想用再补上就行。只有一个 OpenAI key 的话，转写和 AI 功能都能用。
 
 这些服务都按用量收费（大多有免费额度），具体价格看各自官网。
 

@@ -152,6 +152,16 @@ kbd { font: 11px/1 inherit; color: var(--faint); margin-left: auto; }
 .ai-btn:hover { background: var(--hover); }
 .ai-btn.busy { color: var(--muted); }
 .ai-note { color: var(--faint); font-size: 13px; }
+.ai-note button { color: var(--blue); }
+.ai-btn.locked { color: var(--faint); }
+.setup-hint {
+  margin: -16px 0 22px; padding: 8px 14px; border-radius: 6px; font-size: 13px;
+  background: rgba(217,115,13,.08); color: #8a4b0b;
+}
+.setup-hint button { color: var(--blue); margin-left: 6px; }
+.group { font-size: 13px; color: var(--text); padding-top: 6px; border-top: 1px solid var(--line); }
+.group b { color: var(--red); font-weight: 600; }
+.group i { color: var(--green); font-style: normal; font-weight: 600; }
 .doc { min-height: 120px; border-radius: 4px; cursor: text; padding: 2px 0; }
 .doc.empty::before { content: attr(data-placeholder); color: var(--faint); }
 .doc textarea {

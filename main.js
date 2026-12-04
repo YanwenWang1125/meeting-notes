@@ -293,6 +293,8 @@ if (SELFTEST) {
     await exportPage(page, { format: 'md', sections }, path.join(out, 'test.md'));
     await exportPage(page, { format: 'pdf', sections }, path.join(out, 'test.pdf'));
     store.remove(page.id);
+    // Screenshot of the window as a user with no API keys sees it.
+    fs.writeFileSync(path.join(out, 'nokeys.png'), (await win.webContents.capturePage()).toPNG());
     return { md: fs.statSync(path.join(out, 'test.md')).size, pdf: fs.statSync(path.join(out, 'test.pdf')).size };
   });
   ipcMain.on('selftest:result', (_e, result) => { log(`SELFTEST ${JSON.stringify(result)}`); app.quit(); });

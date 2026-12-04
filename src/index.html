@@ -59,6 +59,7 @@
           </div>
           <div class="timer" id="timer">00:00</div>
         </div>
+        <div class="setup-hint" id="stt-hint" hidden>还没有语音识别 key，录不了音。<button id="btn-stt-setup">去设置里填一个 →</button></div>
 
         <div class="tabs" role="tablist">
           <button data-tab="transcript" class="on">逐字稿 <span class="count" id="count"></span></button>
@@ -146,10 +147,14 @@
             <option value="zh">中文</option>
           </select>
         </div>
+        <div class="field full"><div class="group">语音识别 key <b>必需</b>：三个里填一个就能录制和转写</div></div>
         <div class="field"><div class="label">AssemblyAI key</div><input type="password" data-key="assemblyaiKey" autocomplete="off"></div>
         <div class="field"><div class="label">Deepgram key</div><input type="password" data-key="deepgramKey" autocomplete="off"></div>
-        <div class="field"><div class="label">OpenAI key</div><input type="password" data-key="openaiKey" autocomplete="off"></div>
-        <div class="field"><div class="label">Anthropic key</div><input type="password" data-key="anthropicKey" autocomplete="off"></div>
+        <div class="field"><div class="label">OpenAI key（转写和 AI 都能用）</div><input type="password" data-key="openaiKey" autocomplete="off"></div>
+        <div class="field"></div>
+        <div class="field full"><div class="group">AI 纪要 / 整理稿 key <i>可选</i>：不填也能录制、转写、写笔记、导出，只是不能用 ✨ AI 功能</div></div>
+        <div class="field"><div class="label">Anthropic (Claude) key</div><input type="password" data-key="anthropicKey" autocomplete="off"></div>
+        <div class="field"><div class="label">或者用上面的 OpenAI key</div><div class="sub" id="llm-status"></div></div>
         <div class="field full">
           <div class="label">专有名词</div>
           <input type="text" data-key="sttKeywords" placeholder="公司名、人名、技术词，用逗号分隔，识别时会优先认出这些词">

@@ -332,17 +332,32 @@ const AI_LABEL = {
   summary: ['✨ 生成纪要', '✨ 重新生成纪要'],
   script: ['✨ AI 整理成脚本', '✨ 重新整理'],
 };
+const AI_NOTE = {};
+for (const b of $$('.ai-btn')) AI_NOTE[b.dataset.ai] = b.nextElementSibling.textContent;
+const hasLlm = () => !!(settings.anthropicKey || settings.openaiKey);
+const hasStt = () => !!(settings.assemblyaiKey || settings.deepgramKey || settings.openaiKey);
+
 function renderAiButtons() {
   for (const b of $$('.ai-btn')) {
     const kind = b.dataset.ai;
     const busy = page && aiBusy.has(`${page.id}:${kind}`);
+    const note = b.nextElementSibling;
     b.classList.toggle('busy', busy);
+    b.classList.toggle('locked', !hasLlm());
     b.textContent = busy ? '■ 停止生成' : AI_LABEL[kind][page?.[kind]?.trim() ? 1 : 0];
+    if (hasLlm()) {
+      note.textContent = AI_NOTE[kind];
+    } else {
+      // Transcription works without an LLM key; only the AI write-ups need one.
+      note.innerHTML = '需要 Claude 或 OpenAI 的 key 才能用。没有也没关系，录制、逐字稿、笔记、导出都照常能用。<button>去设置 →</button>';
+      note.querySelector('button').onclick = openSettings;
+    }
   }
 }
 for (const b of $$('.ai-btn')) {
   b.onclick = async () => {
     const kind = b.dataset.ai;
+    if (!hasLlm()) { toast('AI 功能需要 Claude 或 OpenAI 的 API key'); openSettings(); return; }
     if (aiBusy.has(`${page.id}:${kind}`)) { api.cancelAi(page.id, kind); return; }
     if (!page.transcript.length) { toast('还没有转写内容，先录一段会议'); return; }
     if (page[kind]?.trim() && !confirm('重新生成会覆盖现在的内容（包括你手动改过的部分），继续吗？')) return;
@@ -572,7 +587,13 @@ function applySettings(s) {
     else el.value = v ?? '';
   }
   $('#export-dir').textContent = s.exportDir;
+  $('#stt-hint').hidden = hasStt();
+  $('#llm-status').textContent = hasLlm()
+    ? `✓ AI 功能已可用（用 ${s.provider === 'openai' && s.openaiKey ? 'OpenAI' : (s.anthropicKey ? 'Claude' : 'OpenAI')}）`
+    : '没填的话 ✨ AI 按钮会提示你来这里填';
+  renderAiButtons();
 }
+$('#btn-stt-setup').onclick = () => openSettings();
 const timers = {};
 for (const el of $$('[data-key]')) {
   const key = el.dataset.key;
@@ -610,6 +631,7 @@ for (const m of $$('.modal')) m.addEventListener('mousedown', (e) => { if (e.tar
 // Captures 4 s of system audio + mic without sending anything, and writes a test .md and .pdf.
 async function runSelftest() {
   const result = {};
+  await newPage();
   let them = 0;
   let me = 0;
   try { await captureSystem((r) => { them = Math.max(them, r); }); result.system = 'captured'; } catch (e) { result.system = `fail: ${e.message}`; }
@@ -617,6 +639,12 @@ async function runSelftest() {
   await new Promise((r) => setTimeout(r, 4000));
   result.systemPeakRms = Number(them.toFixed(4));
   result.micPeakRms = Number(me.toFixed(4));
+  result.noKeys = {
+    sttHintShown: !$('#stt-hint').hidden,
+    aiLocked: $$('.ai-btn').every((b) => b.classList.contains('locked')),
+    aiNote: $('.ai-note').textContent.slice(0, 20),
+  };
+  showTab('summary');
   try { result.export = await api.selftestExport(); } catch (e) { result.export = `fail: ${e.message}`; }
   result.markdown = MD.render('## A\n- [ ] **x** — y\n  - sub\n1. one\n2. two');
   api.selftestDone(result);

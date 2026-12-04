@@ -1,0 +1,22 @@
+{
+  "name": "meeting-notes",
+  "version": "0.1.0",
+  "description": "会议笔记：本地监听系统声音和麦克风，实时转写会议，整理成逐字稿和纪要，导出 Markdown 或 PDF。",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "selftest": "electron . --selftest",
+    "icon": "electron scripts/make-icon.js",
+    "dist": "node scripts/build.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "openai": "latest",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "latest"
+  }
+}

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>会议笔记</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="side-head">
+      <span class="logo">📒</span><span class="app-name">会议笔记</span>
+    </div>
+    <div class="side-search"><input id="search" type="search" placeholder="搜索标题和内容"></div>
+    <button id="btn-new" class="side-item new">＋ 新建会议 <kbd>Ctrl+N</kbd></button>
+    <div class="side-label">全部会议</div>
+    <nav id="page-list"></nav>
+    <button id="btn-settings" class="side-item foot">⚙ 设置</button>
+  </aside>
+
+  <main id="main">
+    <header id="topbar">
+      <div class="crumb" id="crumb"></div>
+      <div class="top-actions">
+        <span id="rec-badge" hidden><i></i><span id="rec-badge-text">录制中</span></span>
+        <button id="btn-export" class="ghost" title="Ctrl+E">导出</button>
+        <button id="btn-delete" class="ghost icon" title="删除页面">🗑</button>
+      </div>
+    </header>
+
+    <section id="empty" hidden>
+      <div class="empty-inner">
+        <div class="big">🎙️</div>
+        <h2>还没有会议页面</h2>
+        <p>新建一个页面，点「开始录制」，会议里电脑播放的声音和你的麦克风都会被实时转写。</p>
+        <button id="btn-new-2" class="primary">新建会议</button>
+      </div>
+    </section>
+
+    <article id="page" hidden>
+      <div class="page-inner">
+        <div class="icon-row"><button id="page-icon" class="page-icon" title="换个图标">🎙️</button></div>
+        <h1 id="page-title" contenteditable="plaintext-only" spellcheck="false" data-placeholder="无标题"></h1>
+
+        <div class="props">
+          <div class="prop"><span class="k">📅 时间</span><span class="v" id="prop-date"></span></div>
+          <div class="prop"><span class="k">⏱ 时长</span><span class="v" id="prop-dur"></span></div>
+          <div class="prop"><span class="k">👥 说话人</span><span class="v speakers">
+            <label>麦克风 <input id="sp-me" maxlength="24"></label>
+            <label>电脑声音 <input id="sp-them" maxlength="24"></label>
+          </span></div>
+        </div>
+
+        <div id="rec-block" class="callout">
+          <button id="btn-rec" class="rec-btn"><i></i><span>开始录制</span></button>
+          <div class="sources">
+            <div class="source" id="src-them"><span class="lbl">电脑声音</span><span class="meter"><i></i></span><span class="dot"></span></div>
+            <div class="source" id="src-me"><span class="lbl">麦克风</span><span class="meter"><i></i></span><span class="dot"></span></div>
+          </div>
+          <div class="timer" id="timer">00:00</div>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button data-tab="transcript" class="on">逐字稿 <span class="count" id="count"></span></button>
+          <button data-tab="summary">纪要</button>
+          <button data-tab="script">整理稿</button>
+          <button data-tab="notes">笔记</button>
+        </div>
+
+        <div class="tab" id="tab-transcript">
+          <div id="lines"></div>
+          <div id="interim"></div>
+          <p class="hint" id="transcript-empty">开始录制后，这里会逐句出现「时间 · 说话人 · 内容」。点任意一句可以直接改字。</p>
+        </div>
+
+        <div class="tab" id="tab-summary" hidden>
+          <div class="ai-bar">
+            <button class="ai-btn" data-ai="summary">✨ 生成纪要</button>
+            <span class="ai-note">根据逐字稿和你的笔记，写出概要、要点、决定、待办。</span>
+          </div>
+          <div class="doc" data-field="summary" data-placeholder="还没有纪要。点「生成纪要」，或者点这里自己写。"></div>
+        </div>
+
+        <div class="tab" id="tab-script" hidden>
+          <div class="ai-bar">
+            <button class="ai-btn" data-ai="script">✨ AI 整理成脚本</button>
+            <span class="ai-note">修正识别错误、去掉口头禅、合并碎句，保留每个人说的全部内容和时间。</span>
+          </div>
+          <div class="doc" data-field="script" data-placeholder="还没有整理稿。"></div>
+        </div>
+
+        <div class="tab" id="tab-notes" hidden>
+          <div class="doc" data-field="notes" data-placeholder="点这里写笔记，支持 Markdown：# 标题、- 列表、- [ ] 待办、**加粗**。生成纪要时会参考这些笔记。"></div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- icon picker -->
+  <div id="icon-pop" class="pop" hidden></div>
+
+  <!-- export dialog -->
+  <div class="modal" id="export-modal" hidden>
+    <div class="dialog">
+      <h3>导出会议记录</h3>
+      <div class="field">
+        <div class="label">格式</div>
+        <div class="seg">
+          <label><input type="radio" name="fmt" value="md" checked> Markdown (.md)</label>
+          <label><input type="radio" name="fmt" value="pdf"> PDF</label>
+        </div>
+      </div>
+      <div class="field">
+        <div class="label">包含内容</div>
+        <label class="check"><input type="checkbox" data-sec="summary"> 纪要</label>
+        <label class="check"><input type="checkbox" data-sec="notes"> 我的笔记</label>
+        <label class="check"><input type="checkbox" data-sec="script"> 整理稿</label>
+        <label class="check"><input type="checkbox" data-sec="transcript"> 逐字稿（原始转写）</label>
+      </div>
+      <div class="actions">
+        <button class="ghost" id="export-cancel">取消</button>
+        <button class="primary" id="export-go">导出…</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- settings dialog -->
+  <div class="modal" id="settings-modal" hidden>
+    <div class="dialog wide">
+      <h3>设置</h3>
+      <div class="grid">
+        <div class="field">
+          <div class="label">语音识别服务</div>
+          <select data-key="sttProvider">
+            <option value="assemblyai">AssemblyAI</option>
+            <option value="deepgram">Deepgram</option>
+            <option value="openai">OpenAI Realtime</option>
+          </select>
+          <div class="sub">当前服务不可用时自动换到其余有 key 的服务。</div>
+        </div>
+        <div class="field">
+          <div class="label">识别语言</div>
+          <select data-key="sttLanguage">
+            <option value="multi">中英混合</option>
+            <option value="en">英语</option>
+            <option value="zh">中文</option>
+          </select>
+        </div>
+        <div class="field"><div class="label">AssemblyAI key</div><input type="password" data-key="assemblyaiKey" autocomplete="off"></div>
+        <div class="field"><div class="label">Deepgram key</div><input type="password" data-key="deepgramKey" autocomplete="off"></div>
+        <div class="field"><div class="label">OpenAI key</div><input type="password" data-key="openaiKey" autocomplete="off"></div>
+        <div class="field"><div class="label">Anthropic key</div><input type="password" data-key="anthropicKey" autocomplete="off"></div>
+        <div class="field full">
+          <div class="label">专有名词</div>
+          <input type="text" data-key="sttKeywords" placeholder="公司名、人名、技术词，用逗号分隔，识别时会优先认出这些词">
+        </div>
+        <div class="field">
+          <label class="check"><input type="checkbox" data-key="useMic"> 同时录我的麦克风</label>
+        </div>
+        <div class="field"></div>
+        <div class="field">
+          <div class="label">纪要 / 整理用的模型</div>
+          <select data-key="provider">
+            <option value="anthropic">Claude</option>
+            <option value="openai">OpenAI</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="label">Claude 模型</div>
+          <select data-key="anthropicModel">
+            <option value="claude-opus-5-5">Claude Opus 5.5</option>
+            <option value="claude-sonnet-5-5">Claude Sonnet 5.5</option>
+            <option value="claude-haiku-5-5">Claude Haiku 5.5（最便宜）</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="label">思考强度</div>
+          <select data-key="effort">
+            <option value="low">low（快）</option>
+            <option value="medium">medium</option>
+            <option value="high">high（更细）</option>
+          </select>
+        </div>
+        <div class="field"><div class="label">OpenAI 模型</div><input type="text" data-key="openaiModel"></div>
+        <div class="field">
+          <div class="label">纪要语言</div>
+          <select data-key="notesLanguage">
+            <option value="zh">中文</option>
+            <option value="en">English</option>
+            <option value="auto">跟会议语言一致</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="label">默认导出文件夹</div>
+          <div class="row"><span id="export-dir" class="path"></span><button class="ghost" id="btn-pick-dir">更改</button></div>
+        </div>
+      </div>
+      <div class="sub">Key 只保存在本机。没填的 key 会自动从 api.txt（本应用或 InterviewCopilot 的）读取。</div>
+      <div class="actions"><button class="primary" id="settings-close">完成</button></div>
+    </div>
+  </div>
+
+  <div id="toast" hidden></div>
+
+  <script src="../lib/md.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

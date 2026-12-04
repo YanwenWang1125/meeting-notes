@@ -1,0 +1,13 @@
+# API keys: never commit
+api.txt
+*.key
+.env
+.env.*
+
+# local build output and machine-specific paths
+node_modules/
+dist/
+out/
+build-info.json
+
+*.log

@@ -258,6 +258,7 @@ ipcMain.handle('export:run', async (_e, pageId, opts) => {
   const ext = opts.format === 'pdf' ? 'pdf' : 'md';
   const d = new Date(page.startedAt || page.createdAt);
   const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  try { fs.mkdirSync(s.exportDir, { recursive: true }); } catch { /* the dialog falls back to another folder */ }
   const r = await dialog.showSaveDialog(win, {
     title: '导出会议记录',
     defaultPath: path.join(s.exportDir, `${stamp} ${safeFileName(page.title)}.${ext}`),

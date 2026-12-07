@@ -22,11 +22,22 @@
 ## 系统要求
 
 - Windows 10 / 11（系统声音靠 Windows 的 loopback 捕获，macOS / Linux 暂不支持）
-- [Node.js](https://nodejs.org/) 18 或更新版本（只在安装 / 打包时需要）
-- [Git](https://git-scm.com/)
+- 从源代码安装才需要：[Node.js](https://nodejs.org/) 18 或更新版本、[Git](https://git-scm.com/)；直接下载 exe 不需要
 - 至少一个**语音识别** API key（必需）；想用 AI 纪要 / 整理稿再加一个 **Claude 或 OpenAI** key（可选），见下文
 
 ## 安装
+
+### 最简单：直接下载 exe（不用装 Node.js）
+
+1. 到 [Releases](https://github.com/YanwenWang1125/meeting-notes/releases/latest) 下载 `MeetingNotes-vX.Y.Z-win-x64.zip`（约 170 MB）。
+2. 解压到任意位置，例如 `D:\Apps\`，不要直接在压缩包里运行。
+3. 双击解压出来的 `MeetingNotes-win32-x64\MeetingNotes.exe`。想要桌面图标的话，右键 exe →「发送到」→「桌面快捷方式」。
+4. 第一次打开时 Windows 可能弹出「Windows 已保护你的电脑」（因为程序没有付费签名）：点「更多信息」→「仍要运行」。
+5. 按下面「配置 API key」填 key 就能用。用 `api.txt` 的话，放在 `MeetingNotes.exe` 同一个文件夹里。
+
+下载版导出的文件默认存到「文档\Meeting_Notes」。更新时下载新版本解压覆盖即可，会议记录和设置存在 `%APPDATA%\meeting-notes\`，不受影响。
+
+下面是从源代码安装的方式，想自己改代码时用。
 
 ### 1. 下载代码并安装依赖
 
@@ -86,7 +97,7 @@ npm run selftest
 打开应用 → 左下角 **⚙ 设置** → 把 key 粘贴到对应输入框，自动保存。
 
 **方式二：`api.txt` 文件**
-在项目文件夹（和 `package.json` 同一层）新建 `api.txt`，一行一个：
+新建 `api.txt`，一行一个。下载版放在 `MeetingNotes.exe` 同一个文件夹；源代码版放在项目文件夹（和 `package.json` 同一层）：
 
 ```text
 AssemblyAI: 你的key
@@ -117,7 +128,7 @@ setx ANTHROPIC_API_KEY "你的key"
 - **专有名词**：填人名、公司名、技术词（逗号分隔），识别时会优先认出这些词。
 - **纪要语言**：中文 / English / 跟会议语言一致。
 - **思考强度**：low 更快更省，high 更细。
-- **默认导出文件夹**：默认是项目文件夹旁边的 `Meeting_Notes/`。
+- **默认导出文件夹**：下载版默认是「文档\Meeting_Notes」，源代码版默认是项目文件夹旁边的 `Meeting_Notes/`。
 
 ## 使用
 
@@ -184,5 +195,5 @@ setx ANTHROPIC_API_KEY "你的key"
 | `lib/store.js` | 会议页面存储 |
 | `lib/format.js` `lib/md.js` | 导出 Markdown / PDF |
 | `lib/settings.js` | 设置和 key 的读取 |
-| `scripts/build.js` | 打包 exe、安装、建快捷方式 |
+| `scripts/build.js` | 打包 exe、安装、建快捷方式；`npm run release` 打出发布用的 zip（在 `dist/`） |
 | `scripts/make-icon.js` | 生成 `assets/icon.ico`（`npm run icon`） |

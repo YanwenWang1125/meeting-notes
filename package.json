@@ -8,7 +8,8 @@
     "start": "electron .",
     "selftest": "electron . --selftest",
     "icon": "electron scripts/make-icon.js",
-    "dist": "node scripts/build.js"
+    "dist": "node scripts/build.js",
+    "release": "node scripts/build.js --release"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "latest",
